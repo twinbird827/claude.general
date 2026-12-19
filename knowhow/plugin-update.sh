@@ -10,7 +10,8 @@ claude plugin marketplace update || fail=1
 
 # ponytail: list into a variable, not a pipe — `| while` runs in a subshell and
 # the failure flag set inside it would be lost.
-plugins=$(claude plugin list | grep -oE '[[:alnum:]._-]+@[[:alnum:]._-]+')
+# Built-in plugins (`@builtin`) ship with the CLI and `claude plugin update` rejects them as "not found".
+plugins=$(claude plugin list | grep -oE '[[:alnum:]._-]+@[[:alnum:]._-]+' | grep -v '@builtin$')
 [ -n "$plugins" ] || fail=1
 
 for p in $plugins; do
