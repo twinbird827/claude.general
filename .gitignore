@@ -5,6 +5,7 @@
 !RTK.md
 !README.md
 !SETUP.md
+!SETUP-tester.html
 !settings.template.json
 !knowhow/
 !knowhow/**
@@ -25,6 +26,7 @@
 !rules/**
 
 skills/**/improvement-log.md
+skills/.trash/
 
 # Claude Code がアカウント同期で生成する skill 群（tengu_account_skills_sync_enabled）
 skills/synced/

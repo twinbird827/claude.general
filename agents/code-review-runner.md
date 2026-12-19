@@ -2,6 +2,7 @@
 name: code-review-runner
 description: Runs standard-code-review, deep-code-review and simplification-review serially on one target and returns only the merged findings, or runs just one of them when the request names a single skill. Launched once per round by code-review-to-plan and once in the first sweep of plan-refinement-loop; not for direct use.
 tools: [Skill, Bash, Read, Grep, Glob]
+model: opus
 ---
 
 # code-review-runner

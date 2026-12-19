@@ -2,6 +2,7 @@
 name: finding-verifier
 description: Read-only adjudicator that independently fact-checks the 根拠 behind one finding, or a cluster of findings sharing a file area. Verdict is strictly CONFIRMED / REFUTED / UNVERIFIABLE per finding. Used as the precision filter by code-review-to-plan and plan-refinement-loop.
 tools: [Read, Grep, Glob, WebSearch, mcp__searxng__web_url_read, mcp__firecrawl-mcp__firecrawl_scrape, WebFetch, mcp__context7__resolve-library-id, mcp__context7__query-docs, mcp__searxng__searxng_web_search]
+model: opus
 ---
 
 # finding-verifier

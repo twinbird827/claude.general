@@ -2,6 +2,7 @@
 name: plan-investigator
 description: Fresh-eyes read-only investigator launched once per sweep by plan-refinement-loop. Checks one implementation plan against the real codebase and external facts across dimensions 1-9 and reports findings. Never edits; never declares completion.
 tools: [Read, Grep, Glob, WebSearch, mcp__searxng__web_url_read, mcp__firecrawl-mcp__firecrawl_scrape, WebFetch, mcp__context7__resolve-library-id, mcp__context7__query-docs, mcp__searxng__searxng_web_search]
+model: opus
 ---
 
 # plan-investigator

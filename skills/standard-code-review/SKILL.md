@@ -1,7 +1,7 @@
 ---
 name: standard-code-review
-description: 'Standard correctness review of a code diff — high-confidence bugs and CLAUDE.md compliance. Read-only, never fixes, never posts comments. Args: [target] [effort medium|high] (default medium). Used standalone and by code-review-runner. For spread / root-cause / design-ripple / silent-failure lenses use deep-code-review.'
-when_to_use: '"コードレビューして", "PR を見て", "この差分を確認", "code review"'
+description: 'Standard correctness review of a code diff — bugs and CLAUDE.md compliance. Read-only, never fixes, never posts comments. Args: [target] [effort medium|high] (default medium). Launched only by code-review-runner; not for direct use.'
+user-invocable: false
 ---
 
 # standard-code-review
@@ -18,7 +18,7 @@ when_to_use: '"コードレビューして", "PR を見て", "この差分を確
 1. `~/.claude/references/review-criteria.md` を読む。
 2. 対象を差分に解決する。
 3. lens を順に当てる。同じセッション内で逐次に行い、subagent へ分けない。
-   - A. Bug scan — 変更 hunk だけを読み、変更自体の大きなバグを走査する。nitpick と偽陽性になりそうなものは無視し、変更の外へ読みに行かない。
+   - A. Bug scan — 変更 hunk だけを読み、変更自体のバグを走査する。下流で裁定される Critical / Major は、確度で絞らずすべて挙げる。変更の外へ読みに行かない。
    - B. CLAUDE.md compliance — 該当 CLAUDE.md（repo root と、diff が触るディレクトリのもの）に照らす。CLAUDE.md が明示する項目だけを挙げる。
    - C. History（`high` のみ）— 変更されたコードの blame / log。履歴文脈でだけ見えるバグ。
    - D. In-code guidance（`high` のみ）— 変更されたファイル内のコメントが書く指針に変更が従っているか。

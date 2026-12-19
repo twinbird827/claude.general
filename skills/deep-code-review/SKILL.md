@@ -1,7 +1,7 @@
 ---
 name: deep-code-review
-description: 'Supplementary review of the layers standard-code-review structurally misses — codebase-wide spread of the same bug, root cause vs symptomatic fix, design ripple, silent failures, regression tests — with per-language failure-mode packs (C#/VB6/VBS/PowerShell/Python). Read-only. Args: [target]. Used standalone and by code-review-runner.'
-when_to_use: '"コードレビューして", "深くレビューして", "横展開を見て", "PR を見て"'
+description: 'Supplementary review of the layers standard-code-review structurally misses — codebase-wide spread of the same bug, root cause vs symptomatic fix, design ripple, silent failures, regression tests — with per-language failure-mode packs (C#/VB6/VBS/PowerShell/Python). Read-only. Args: [target]. Launched only by code-review-runner; not for direct use.'
+user-invocable: false
 ---
 
 # deep-code-review

@@ -1,6 +1,6 @@
 ---
 name: code-review-to-plan
-description: Review a code diff (uncommitted changes, commit range, or PR/MR ref) with standard-code-review + deep-code-review + simplification-review run serially by one code-review-runner subagent, adjudicate Critical/Major via finding-verifier, then write ONE implementation plan under docs/plans that resolves the confirmed findings — never fix immediately. Out-of-scope confirmed findings are filed as issues on the spot. For a one-off review use standard-code-review directly; for refining an existing plan use plan-refinement-loop.
+description: Review a code diff (uncommitted changes, commit range, or PR/MR ref) with standard-code-review + deep-code-review + simplification-review run serially by one code-review-runner subagent, adjudicate Critical/Major via finding-verifier, then write ONE implementation plan under docs/plans that resolves the confirmed findings — never fix immediately. Out-of-scope confirmed findings are filed as issues on the spot. For refining an existing plan use plan-refinement-loop.
 when_to_use: '"指摘をプラン化して", "実装後レビュー", "レビュー結果をプランにまとめて", "review into a plan"'
 ---
 
@@ -16,7 +16,7 @@ when_to_use: '"指摘をプラン化して", "実装後レビュー", "レビュ
    - 無ければ作業状態で決める。`<base>..HEAD` にコミットがあり working tree に変更が無い → `<base>..HEAD`。コミットが無く working tree に変更がある → 既定（トークンを渡さない）。両方ある（混在）、両方無い（空）→ 止まる。
      - 未追跡ファイルがあれば止まる。`docs/plans/` 配下と `.tmp/` は除く。
    - `<base>` は git-workflow の 規則 節 分岐元の解決 で決める（親ブランチがあればそれ、無ければ base）。
-3. `<name>` を current branch 名から作る（`A-Z a-z 0-9 -` 以外を `-` へ）。detached HEAD なら止まる。
+3. `<name>` を、対象が MR ref ならその MR の source branch 名（git-workflow の「MR を見る」で取る）から、それ以外は current branch 名から作る（`A-Z a-z 0-9 -` 以外を `-` へ）。current branch 名から作るときに detached HEAD なら止まる。
 4. Round 番号 N = `docs/plans/` 配下の `cr-fixes-<name>-r*.md`（サブディレクトリまで再帰）の番号の最大 + 1、無ければ 1。N ≥ 2 なら番号最大のものを前ラウンドのプランとする。N = 1 なら、`docs/plans/` 配下（サブディレクトリまで再帰。`cr-fixes-*` は除く）で、拡張子を除いたファイル名に手順 3 と同じ置換を当てると `<name>` になるプランを前ラウンドのプランとし、無ければ前ラウンドのプランは無い。
 
 ## レビュー
@@ -40,7 +40,7 @@ when_to_use: '"指摘をプラン化して", "実装後レビュー", "レビュ
 
 ## プラン
 
-1. `docs/plans/cr-fixes-<name>-r<N>.md` を doctrine の構成で書く。
+1. `docs/plans/cr-fixes-<name>-r<N>.md` を doctrine の構成で書く。対象が MR ref ならその MR、それ以外で current branch に開いている MR（「MR を見る」の state が 開いている の値）があればその MR を、doctrine の 構成 の `実装先:` 行に 1 つだけ載せる。
 2. 参照 節には、前ラウンドのプランの 参照 節の全件と前ラウンドのプランのファイル名を並べる。前ラウンドのプランが無ければ 参照 節を置かない。決定記録 には、このラウンドの 事実（Measurement、除外ヒット、起票番号）と 判断（REFUTED の却下、見送り）だけを書く。
 3. 変更項目がゼロでも 要ユーザー判断 があればプランを書く。変更項目も問いも無ければプランを書かず `指摘なし` を報告する。
 4. ユーザー判断待ちで止まるときも、ここまでのプランを書いてからターンを終える。
