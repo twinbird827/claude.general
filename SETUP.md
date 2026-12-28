@@ -14,9 +14,8 @@
 | Claude.ai | Pro / Max サブスクリプション（認証に必要） |
 | Node.js | LTS版 |
 | Git | Git for Windows（Git Bash 含む） |
-| Python / uv | Python 3.10 以上（3.13 推奨）と uv。Headroom 用（Step 6 で導入） |
-| SearXNG | 共有 SearXNG `http://a11132-1:8888` へ HTTP 到達できること（Step 11 の mcp-searxng 用。無ければ オプション のセルフホスト） |
-| Firecrawl | 共有 Firecrawl `http://a11132-1:3002` へ HTTP 到達でき、`.env` の `TEST_API_KEY` をサーバ管理者から受け取れること（Step 11 の firecrawl-mcp 用） |
+| SearXNG | 共有 SearXNG `http://a11132-1:8888` へ HTTP 到達できること（Step 9 の mcp-searxng 用。無ければ オプション のセルフホスト） |
+| Firecrawl | 共有 Firecrawl `http://a11132-1:3002` へ HTTP 到達でき、`.env` の `TEST_API_KEY` をサーバ管理者から受け取れること（Step 9 の firecrawl-mcp 用） |
 
 ---
 
@@ -201,26 +200,7 @@ claude --version
 
 ---
 
-### Step 6: Python と uv のインストール
-
-Headroom（Step 8）が Python 3.10 以上と uv を要求する。
-
-```powershell
-winget install -e --id Python.Python.3.13
-winget install -e --id astral-sh.uv
-```
-
-> ⚠️ winget ではマイナーバージョンまでの指定が必要。新しいバージョンがリリースされた場合は `winget search Python.Python` で確認すること。
-
-インストール確認（PowerShellを再起動してから）：
-```powershell
-python --version   # Python 3.x.x
-uv --version
-```
-
----
-
-### Step 7: RTK 節 — インストールと hook 除外設定
+### Step 6: RTK 節 — インストールと hook 除外設定
 
 `settings.template.json` の `PreToolUse` hook（`rtk hook claude`）が Bash tool のコマンドを `rtk <cmd>` へ書き換え、出力を圧縮する。
 
@@ -277,25 +257,7 @@ rtk hook check "git status"        # rtk git status
 
 ---
 
-### Step 8: Headroom（コンテキスト圧縮 proxy）の導入と常駐化
-
-`settings.template.json` の `env.ANTHROPIC_BASE_URL` が `http://127.0.0.1:8787` を指すため、Step 9 でテンプレートをコピーした瞬間から全セッションが proxy 前提になる。**Step 9 より前に**本 Step で proxy を常駐化しておく。トレードオフ・トラブルシューティング・撤去手順は `knowhow/headroom-setup.md`。
-
-1. インストール — `knowhow/headroom-setup.md` の §2 を実行する（`uv tool install` と constraints。`headroom --version` が出れば OK）
-2. 常駐化 — 同 §4-1（VBS ランチャー作成）→ §4-2（`Register-ScheduledTask`）→ §4-3（`Start-ScheduledTask`）を実行する
-3. 確認：
-
-```powershell
-headroom doctor
-```
-
-`proxy ✓` であれば OK。`claude routed` はこの時点では `settings.json` が無いため fail のままでよい（Step 11 の末尾で 0 failure を確認する）。
-
-> ℹ️ 同 §3-3（`headroom mcp install`）は Step 11 で行う。§3-0（proxy の手動起動）は常駐タスクが落ちたときの復旧用で、ここでは要らない。
-
----
-
-### Step 9: テンプレートから settings.json を作る
+### Step 7: テンプレートから settings.json を作る
 
 クローン直後は `settings.json` が存在しないため、テンプレートをコピーして初期化する：
 
@@ -303,7 +265,7 @@ headroom doctor
 Copy-Item "$env:USERPROFILE\.claude\settings.template.json" "$env:USERPROFILE\.claude\settings.json"
 ```
 
-> ⚠️ このコピーで `PreToolUse` hook（`rtk hook claude`）と `env.ANTHROPIC_BASE_URL`（Headroom proxy）が有効になる。Step 7・8 を飛ばしていると、最初の Bash tool 呼び出しで hook が失敗し、次の起動で `API Error: Unable to connect to API (ConnectionRefused)` になる。
+> ⚠️ このコピーで `PreToolUse` hook（`rtk hook claude`）が有効になる。Step 6 を飛ばしていると、最初の Bash tool 呼び出しで hook が失敗する。
 
 > ℹ️ 以降、テンプレートが更新された場合（`git pull` 後）は差分を確認してマージする：
 > ```powershell
@@ -316,7 +278,7 @@ Copy-Item "$env:USERPROFILE\.claude\settings.template.json" "$env:USERPROFILE\.c
 
 ---
 
-### Step 10: Claude Code の初回認証
+### Step 8: Claude Code の初回認証
 
 ```powershell
 claude
@@ -334,7 +296,7 @@ Claude.ai にサインインして認証を完了させる。
 
 ---
 
-### Step 11: MCP サーバーの登録
+### Step 9: MCP サーバーの登録
 
 `--scope user`（`-s user`）で `~/.claude.json` に登録する。`settings.json` の `mcpServers` は Windows 環境では動作しないため使わない。
 
@@ -342,28 +304,25 @@ Claude.ai にサインインして認証を完了させる。
 claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp@latest
 claude mcp add searxng -s user --env SEARXNG_URL=http://a11132-1:8888 -- npx -y mcp-searxng
 claude mcp add firecrawl-mcp -s user --env FIRECRAWL_API_KEY=<TEST_API_KEY> --env FIRECRAWL_API_URL=http://a11132-1:3002 -- npx -y firecrawl-mcp
-headroom mcp install
 ```
 
 - `context7` — ライブラリドキュメント参照用。プロンプトに `use context7` を添えると最新ドキュメントを参照する
 - `searxng` — Web 検索と URL 本文取得。`SEARXNG_URL` の決め方と到達確認は `knowhow/mcp-searxng-setup.md` の §2・§3-1（同一 LAN なら `http://a11132-1:8888`）
 - `firecrawl-mcp` — JS ページの取り直しと複数ページ収集。`<TEST_API_KEY>` は共有 Firecrawl サーバの `.env` の `TEST_API_KEY` と同じ値で、サーバ管理者から受け取る（`knowhow/firecrawl-searxng-setup.md` §2-2）
-- `headroom` — 圧縮マーカーの原文取り戻し用 `headroom_retrieve`（`knowhow/headroom-setup.md` §3-3）
 
 確認：
 
 ```powershell
-claude mcp list      # context7 / searxng / firecrawl-mcp / headroom が ✔ Connected
-headroom doctor      # 0 failure（claude routed ✓）
+claude mcp list      # context7 / searxng / firecrawl-mcp が ✔ Connected
 ```
 
 > ℹ️ 初回は npx のダウンロードに時間がかかる。Failed のときは少し待って `claude mcp list` を再実行する。
 
 ---
 
-### Step 12: plugin の導入と日次更新
+### Step 10: plugin の導入と日次更新
 
-`settings.template.json` の `extraKnownMarketplaces` は Step 10 の初回起動で marketplace を自動登録する。しかし `enabledPlugins` に挙げた plugin は外部ソース（GitHub）のため自動では**インストールされない**（Claude Code 2.1.195 以降。未導入のまま起動すると「not installed」と `claude plugin install` の案内が出る）。手で入れる：
+`settings.template.json` の `extraKnownMarketplaces` は Step 8 の初回起動で marketplace を自動登録する。しかし `enabledPlugins` に挙げた plugin は外部ソース（GitHub）のため自動では**インストールされない**（Claude Code 2.1.195 以降。未導入のまま起動すると「not installed」と `claude plugin install` の案内が出る）。手で入れる：
 
 ```powershell
 # enabledPlugins が正本（キー = <plugin>@<marketplace>）。件数も一覧もここだけで管理する。
@@ -372,7 +331,7 @@ $tpl.enabledPlugins.PSObject.Properties | Where-Object { $_.Value } | ForEach-Ob
 claude plugin list   # settings.template.json の enabledPlugins と同じものが出ること
 ```
 
-> ⚠️ `claude plugin install` が marketplace を知らないと言うときは、Step 10 の `claude` 起動を挟んでいない。`claude plugin marketplace add DietrichGebert/ponytail` のように `settings.template.json` の `extraKnownMarketplaces` の `repo` を渡して手で登録する。
+> ⚠️ `claude plugin install` が marketplace を知らないと言うときは、Step 8 の `claude` 起動を挟んでいない。`claude plugin marketplace add DietrichGebert/ponytail` のように `settings.template.json` の `extraKnownMarketplaces` の `repo` を渡して手で登録する。
 
 `knowhow/plugin-update.sh`（marketplace の更新と全 plugin の更新）を毎日 07:00 に走らせるタスクを登録する（非昇格で可）：
 
@@ -394,7 +353,7 @@ Get-ScheduledTaskInfo -TaskName 'claude-plugin-update'   # 実行が終わった
 
 ## 🔧 オプション
 
-- [Firecrawl + SearXNG のセルフホスト](knowhow/firecrawl-searxng-setup.md) — WSL2 上に Firecrawl と SearXNG のコンテナを立てる。Step 11 が指す共有サーバ（`a11132-1`）が使えるなら不要
+- [Firecrawl + SearXNG のセルフホスト](knowhow/firecrawl-searxng-setup.md) — WSL2 上に Firecrawl と SearXNG のコンテナを立てる。Step 9 が指す共有サーバ（`a11132-1`）が使えるなら不要
 - [Playwright MCP](knowhow/playwright-mcp-setup.md) — ブラウザ操作（クリック・ログイン後の画面が要るときだけ）
 
 ---

@@ -46,7 +46,6 @@ Claude Code のグローバル設定ディレクトリ（`~/.claude`）を複数
 │   ├── ps1-utf8-bom.tests.sh           # 上の self-check
 │   └── lf-to-crlf.sh                   # PostToolUse: LF → CRLF 正規化（現在は未登録）
 ├── knowhow/                    # 導入手順と実測記録
-│   ├── headroom-setup.md               # Headroom（コンテキスト圧縮 proxy）の導入
 │   ├── mcp-searxng-setup.md            # SearXNG 用 MCP（mcp-searxng）の導入
 │   ├── firecrawl-searxng-setup.md      # Firecrawl + SearXNG のセルフホスト（WSL2）
 │   ├── firecrawl-searxng-setup.ps1     # 上のログオン時自動設定スクリプト
@@ -100,7 +99,7 @@ Claude Code のグローバル設定ディレクトリ（`~/.claude`）を複数
 
 ## 🔄 設定変更の運用
 
-`main` へ直接 commit しない。branch を切り MR を経る — 手順は [references/git-workflow.md](references/git-workflow.md)。template の更新を各 PC の `settings.json` へ反映する手順は [SETUP.md](SETUP.md) の Step 9。
+`main` へ直接 commit しない。branch を切り MR を経る — 手順は [references/git-workflow.md](references/git-workflow.md)。template の更新を各 PC の `settings.json` へ反映する手順は [SETUP.md](SETUP.md) の Step 7。
 
 ---
 
